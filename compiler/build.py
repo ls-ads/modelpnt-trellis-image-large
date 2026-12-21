@@ -28,7 +28,8 @@ def build(adapter, root, out, profile):
                  sources={p.name: digest(p) for p in sorted(Path(__file__).parent.glob("*.py"))})
     folder = out/profile.identity(facts)
     folder.mkdir(parents=True, exist_ok=False)
-    record = dict(profile=asdict(profile), provenance=facts, state="load")
+    record = dict(conv_policy="bf16-boundaries-fp32-conv" if profile.precision == "bf16" else "native",
+                  profile=asdict(profile), provenance=facts, state="load")
     graph = folder/"model.onnx"
     try:
         with torch.no_grad(), torch.nn.attention.sdpa_kernel(torch.nn.attention.SDPBackend.MATH):

@@ -22,8 +22,11 @@ class Profile:
     level: int = 5
     workspace_mib: int = 4096
     repeats: int = 15
+    ort: str = "tuned"
 
     def __post_init__(self):
+        if self.ort not in ("tuned", "baseline"):
+            raise ValueError("unknown ORT mode")
         if self.precision not in ("fp32", "fp16", "bf16"):
             raise ValueError("unsupported precision")
         if self.batch not in (1, 2, 4, 8, 16, 32):

@@ -6,7 +6,7 @@ import time
 from profiles import digest
 
 
-def onnx_runner(torch, graph, output, facts):
+def onnx_runner(torch, graph, output, facts, tuned=False):
     import numpy as np
     import onnxruntime as ort
 
@@ -18,29 +18,39 @@ def onnx_runner(torch, graph, output, facts):
     opts.optimized_model_filepath = str(graph.with_name("optimized.onnx"))
     opts.add_session_config_entry("session.optimized_model_external_initializers_file_name", "optimized.bin")
     opts.add_session_config_entry("session.optimized_model_external_initializers_min_size_in_bytes", "1024")
-    options = dict(device_id=device, user_compute_stream=str(stream.cuda_stream), use_tf32="0",
-                   cudnn_conv_algo_search="EXHAUSTIVE", cudnn_conv_use_max_workspace="1")
+    options = dict(device_id=device, user_compute_stream=str(stream.cuda_stream), use_tf32=str(int(tuned)),
+                   enable_cuda_graph=str(int(tuned)), prefer_nhwc=str(int(tuned)),
+                   cudnn_conv_algo_search="HEURISTIC" if tuned else "EXHAUSTIVE", cudnn_conv_use_max_workspace="1")
     runner = ort.InferenceSession(str(graph), sess_options=opts, providers=[("CUDAExecutionProvider", options)])
     runner.disable_fallback()
     if runner.get_providers()[0] != "CUDAExecutionProvider":
         raise RuntimeError("CUDA execution provider unavailable")
-    facts.update(version=ort.__version__, optimization="ORT_ENABLE_ALL", tf32=False)
+    applied = runner.get_provider_options()["CUDAExecutionProvider"]
+    for key in ("enable_cuda_graph", "use_tf32", "prefer_nhwc", "cudnn_conv_algo_search"):
+        if applied.get(key) != options[key]:
+            raise ValueError("provider options changed")
+    facts.update(version=ort.__version__, optimization="ORT_ENABLE_ALL", tf32=tuned, graph=tuned, nhwc=tuned)
     ports = runner.get_inputs()
     if [port.name for port in ports] != [f"x{i}" for i in range(len(ports))]:
         raise ValueError("graph inputs changed")
     if len(runner.get_outputs()) != 1 or runner.get_outputs()[0].name != "result":
         raise ValueError("graph output contract")
 
+    buffers = []
+    binding = runner.io_binding()
+    y = torch.empty_like(output, memory_format=torch.contiguous_format)
+
     def invoke(*args):
         if torch.cuda.current_stream() != stream or len(args) != len(ports):
             raise ValueError("binding or stream changed")
-        y = torch.empty_like(output, memory_format=torch.contiguous_format)
-        binding = runner.io_binding()
-        for port, x in zip(ports, args):
+        for i, (port, x) in enumerate(zip(ports, args)):
+            if len(buffers) <= i:
+                buffers.append(torch.empty_like(x))
             if not x.is_contiguous() or x.device != output.device or list(x.shape) != port.shape:
                 raise ValueError("input layout")
             dtype = {torch.float32: np.float32, torch.int32: np.int32, torch.int64: np.int64}[x.dtype]
-            binding.bind_input(port.name, "cuda", device, dtype, tuple(x.shape), x.data_ptr())
+            buffers[i].copy_(x)
+            binding.bind_input(port.name, "cuda", device, dtype, tuple(x.shape), buffers[i].data_ptr())
         binding.bind_output("result", "cuda", device, np.float32, tuple(y.shape), y.data_ptr())
         runner.run_with_iobinding(binding)
         return y
@@ -126,7 +136,7 @@ def measure(torch, runner, args, count):
 
 
 def benchmark(torch, template, graph, samples, references, profile, record):
-    factories = dict(onnx=lambda f: onnx_runner(torch, graph, template, f),
+    factories = dict(onnx=lambda f: onnx_runner(torch, graph, template, f, profile.ort == 'tuned'),
                      trt=lambda f: trt_runner(torch, graph, template, profile, f))
     for key, create in factories.items():
         facts = record[key] = dict(state="build")

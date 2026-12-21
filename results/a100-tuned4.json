@@ -1,0 +1,59 @@
+{
+  "batch": 4,
+  "precision": "fp16",
+  "gpu": "A100-SXM4-40GB",
+  "state": "pass",
+  "native": {
+    "cuda_median_ms": 50.911231994628906,
+    "samples": 15,
+    "items_per_second": 78.56812422889308
+  },
+  "onnx": {
+    "state": "pass",
+    "version": "1.21.0",
+    "optimization": "ORT_ENABLE_ALL",
+    "tf32": true,
+    "graph": true,
+    "nhwc": true,
+    "build_s": 0.43299116699927254,
+    "parity": [
+      {
+        "cosine_min": 0.9999999403953552,
+        "max_abs": 0.9088287353515625,
+        "relative_l2_max": 0.000426866696216166
+      },
+      {
+        "cosine_min": 0.9999998807907104,
+        "max_abs": 1.218658447265625,
+        "relative_l2_max": 0.0004438918549567461
+      }
+    ],
+    "cuda_median_ms": 31.328256607055664,
+    "samples": 15,
+    "items_per_second": 127.68026162997947
+  },
+  "trt": {
+    "state": "pass",
+    "version": "10.9.0.34",
+    "engine_sha256": "f07d496be69455d9e3a5dd49af965b5a6d48e9b2401ae5e29664a4b24ed45c8b",
+    "layers": 128,
+    "level": 3,
+    "workspace_mib": 4096,
+    "build_s": 57.37855238999964,
+    "parity": [
+      {
+        "cosine_min": 0.9999986290931702,
+        "max_abs": 1.58270263671875,
+        "relative_l2_max": 0.0016530802240595222
+      },
+      {
+        "cosine_min": 0.9999986290931702,
+        "max_abs": 1.5337677001953125,
+        "relative_l2_max": 0.0016490683192387223
+      }
+    ],
+    "cuda_median_ms": 21.28691291809082,
+    "samples": 15,
+    "items_per_second": 187.90888163969393
+  }
+}

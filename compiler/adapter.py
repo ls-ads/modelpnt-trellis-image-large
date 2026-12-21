@@ -68,9 +68,17 @@ def load(root, profile):
 def convert(model, profile):
     import torch
     dtype = {"fp16": torch.float16, "bf16": torch.bfloat16, "fp32": torch.float32}[profile.precision]
+    # Conv in opset 18 cannot take BF16 activations. Keep BF16 storage
+    # and round at convolution boundaries, exposing FP32 Conv to both parsers.
+    def mixed_conv(self, x):
+        bias = None if self.bias is None else self.bias.float()
+        return self._conv_forward(x.float(), self.weight.float(), bias).bfloat16()
+
     model.dtype = dtype
     for part in (model.middle_block, model.blocks):
         for layer in part.modules():
             if isinstance(layer, torch.nn.Conv3d):
                 layer.to(dtype=dtype)
+                if dtype == torch.bfloat16:
+                    layer.forward = mixed_conv.__get__(layer)
     return model
