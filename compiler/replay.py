@@ -77,10 +77,10 @@ def evaluate(folder, weights, latents):
                 raise ValueError("instability or drift")
 
 
-def main(weights, latents, out):
+def main(weights, latents, out, batches=(1, 2, 4, 8, 16)):
     out.mkdir(exist_ok=False)
     errors = []
-    for batch in (1, 2, 4, 8, 16):
+    for batch in batches:
         target = out/str(batch)
         with (out/f"{batch}.log").open("w") as log:
             rc = subprocess.call([sys.executable, "-B", "build.py", "--weights", weights, "--out", target,
@@ -98,8 +98,11 @@ def main(weights, latents, out):
 
 if __name__ == "__main__":
     weights, latents, folder = map(Path, sys.argv[1:4])
-    if len(sys.argv) == 5:
+    if len(sys.argv) == 5 and sys.argv[4] == 'measure':
         with explicit_stream(torch):
             evaluate(folder, weights, latents)
     else:
-        main(weights, latents, folder)
+        sizes = tuple(int(v) for v in sys.argv[4:]) or (1, 2, 4, 8, 16)
+        if not set(sizes).issubset({1, 2, 4, 8, 16, 32}) or len(set(sizes)) != len(sizes):
+            raise ValueError("choose distinct supported batch sizes")
+        main(weights, latents, folder, sizes)

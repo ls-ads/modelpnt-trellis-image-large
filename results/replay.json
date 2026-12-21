@@ -255,6 +255,56 @@
       "l2": 0.0020621,
       "changed": 13,
       "max_flips": 4
+    },
+    {
+      "batch": 32,
+      "runtime": "native",
+      "stable": true,
+      "ms": 363.5855,
+      "rate": 88.01,
+      "l2": 0.0001564,
+      "changed": 1,
+      "max_flips": 1
+    },
+    {
+      "batch": 32,
+      "runtime": "native_graph",
+      "stable": true,
+      "ms": 363.094,
+      "rate": 88.13,
+      "l2": 0.0001564,
+      "changed": 1,
+      "max_flips": 1
+    },
+    {
+      "batch": 32,
+      "runtime": "ort",
+      "stable": true,
+      "ms": 250.1888,
+      "rate": 127.9,
+      "l2": 0.0016116,
+      "changed": 9,
+      "max_flips": 3
+    },
+    {
+      "batch": 32,
+      "runtime": "trt",
+      "stable": true,
+      "ms": 166.0692,
+      "rate": 192.69,
+      "l2": 0.0020621,
+      "changed": 13,
+      "max_flips": 4
+    },
+    {
+      "batch": 32,
+      "runtime": "trt_graph",
+      "stable": true,
+      "ms": 165.9802,
+      "rate": 192.79,
+      "l2": 0.0020621,
+      "changed": 13,
+      "max_flips": 4
     }
   ]
 }

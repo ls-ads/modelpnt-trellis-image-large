@@ -18,7 +18,11 @@ replacement is enabled. The occupancy and replay checks report differences
 for inspection. A zero exit alone does not qualify equivalence.
 
 Run `python replay.py /tmp/checkpoint /tmp/latents.safetensors /tmp/replay`
-for the five batch sizes and five execution modes. To export the native,
+for batches 1 through 16 in powers of two across five execution modes.
+Run `python replay.py /tmp/checkpoint /tmp/latents.safetensors /tmp/replay32 32`
+for batch 32. TensorRT graph replay reached 192.89 decoder inputs per second
+at batch 16 and 192.79 at batch 32. Both changed 13 of 32 masks. These rates
+exclude denoising and mesh extraction. To export the native,
 ONNX and TensorRT 32-cubed masks on the same input examples, run
 `python grid_inputs.py BUILD /tmp/checkpoint /tmp/latents.safetensors /tmp/pooled.safetensors`.
 Keep the trusted local BUILD directory and the private latents on one host.
