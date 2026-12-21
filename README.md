@@ -8,6 +8,19 @@ is a float32 tensor of shape [B,8,16,16,16]. The output is occupancy logits.
 
 ## A100-SXM4-40GB results
 
+Use an explicit, non-null CUDA stream for ONNX Runtime. Earlier builds on
+the default stream passed two probes but produced stale results on a
+longer sequence. Disregard the old ORT numbers in the historical files.
+The current compiler enforces stream ordering at the build boundary.
+
+The [occupancy run](results/occupancy.json) used 32 nonempty examples
+from the native 12-step structure flow with zero context. Worst intersection
+over union was 0.996716 for tuned ORT and 0.998924 for TensorRT. This
+compares occupied cells before meshing. Neither path is bit-exact. The
+fastest tuned ORT configuration measured 8.20 ms over 31 repetitions.
+The separate engine reload measured 6.04 ms for TensorRT and 13.53 ms
+for PyTorch. See the report for the conservative ORT reload timing.
+
 In the original [FP16 sweep](results/a100-sweep.json) with TF32 off,
 TensorRT level 5 reached 233.6 items/s at batch four and 242.2 at batch
 32. The initial BF16 Conv graph was rejected. The [revised mixed BF16 experiment](results/mixed-bf16.json) uses rounded
@@ -20,12 +33,10 @@ The new default uses TF32, NHWC, heuristic search and CUDA graph replay.
 Use --ort baseline to turn those options off. The first call captures
 a graph and subsequent calls reuse fixed buffers. Clone a returned tensor
 before the next call if you need to keep its contents. Use a single stream
-per runner. Median CUDA times in ms using the integrated profile at level 3:
-
-| Batch | PyTorch | ORT CUDA | TensorRT |
-| --- | ---: | ---: | ---: |
-| [1](results/a100-tuned.json) | 16.89 | 10.28 | 7.60 |
-| [4](results/a100-tuned4.json) | 50.91 | 31.33 | 21.29 |
+per runner. To regenerate the test inputs use latents.py from the
+[TRELLIS.2 compiler](https://github.com/ls-ads/modelpnt-trellis2/tree/codex/colab-compiler/compiler).
+Run occupancy.py and qualify_ort.py with the build directory, decoder
+checkpoint directory and latent safetensors file as positional arguments.
 
 To reopen a verified build from a trusted local directory use
 `python reload_build.py /path/to/build-hash /tmp/checkpoint`.

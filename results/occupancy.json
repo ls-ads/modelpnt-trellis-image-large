@@ -1,0 +1,166 @@
+{
+  "device": "A100-SXM4-40GB",
+  "profile": "fp16 level 3, batch one, explicit stream",
+  "noise_seed": 85701,
+  "sampler": "zero context Euler 12 steps time rescale 5",
+  "reload": {
+    "batch": 1,
+    "precision": "fp16",
+    "ms": {
+      "native": 13.529088020324707,
+      "onnx": 46.260223388671875,
+      "trt": 6.044672012329102
+    },
+    "best": "trt",
+    "scores": {
+      "onnx": [
+        {
+          "cosine_min": 0.9999999403953552,
+          "max_abs": 0.869781494140625,
+          "relative_l2_max": 0.0004014064325019717
+        },
+        {
+          "cosine_min": 1,
+          "max_abs": 0.9225921630859375,
+          "relative_l2_max": 0.0004098017234355211
+        }
+      ],
+      "trt": [
+        {
+          "cosine_min": 0.9999988079071045,
+          "max_abs": 1.1965789794921875,
+          "relative_l2_max": 0.0015514466213062406
+        },
+        {
+          "cosine_min": 0.9999988079071045,
+          "max_abs": 1.2624359130859375,
+          "relative_l2_max": 0.0015554026467725635
+        }
+      ]
+    }
+  },
+  "onnx": {
+    "backend": "onnx",
+    "probes": 32,
+    "input": "denoised",
+    "worst_id": 31,
+    "first_l2": 0.0009527131915092468,
+    "min_occupied": 74,
+    "empty": 0,
+    "max_flips": 27,
+    "changed": 29,
+    "min_iou": 0.9967164179104477,
+    "max_l2": 0.0016111587174236774
+  },
+  "trt": {
+    "backend": "trt",
+    "probes": 32,
+    "input": "denoised",
+    "worst_id": 31,
+    "first_l2": 0.001698958338238299,
+    "min_occupied": 74,
+    "empty": 0,
+    "max_flips": 12,
+    "changed": 26,
+    "min_iou": 0.9989235737351991,
+    "max_l2": 0.0017898579826578498
+  },
+  "grid": [
+    {
+      "search": "HEURISTIC",
+      "replay": false,
+      "tf32": false,
+      "nhwc": false,
+      "state": "pass",
+      "ms": 35.0761,
+      "noise_l2": 0.000444,
+      "denoised_l2": 0.001604,
+      "changed_voxels": 154,
+      "max_flips": 27
+    },
+    {
+      "search": "HEURISTIC",
+      "replay": false,
+      "tf32": false,
+      "nhwc": true,
+      "state": "pass",
+      "ms": 46.2387,
+      "noise_l2": 0.000444,
+      "denoised_l2": 0.001604,
+      "changed_voxels": 154,
+      "max_flips": 27
+    },
+    {
+      "search": "HEURISTIC",
+      "replay": false,
+      "tf32": true,
+      "nhwc": false,
+      "state": "pass",
+      "ms": 9.5877,
+      "noise_l2": 0.000455,
+      "denoised_l2": 0.001611,
+      "changed_voxels": 159,
+      "max_flips": 27
+    },
+    {
+      "search": "HEURISTIC",
+      "replay": false,
+      "tf32": true,
+      "nhwc": true,
+      "state": "pass",
+      "ms": 8.4429,
+      "noise_l2": 0.000455,
+      "denoised_l2": 0.001611,
+      "changed_voxels": 159,
+      "max_flips": 27
+    },
+    {
+      "search": "HEURISTIC",
+      "replay": true,
+      "tf32": false,
+      "nhwc": false,
+      "state": "pass",
+      "ms": 34.7208,
+      "noise_l2": 0.000444,
+      "denoised_l2": 0.001604,
+      "changed_voxels": 154,
+      "max_flips": 27
+    },
+    {
+      "search": "HEURISTIC",
+      "replay": true,
+      "tf32": false,
+      "nhwc": true,
+      "state": "pass",
+      "ms": 45.8383,
+      "noise_l2": 0.000444,
+      "denoised_l2": 0.001604,
+      "changed_voxels": 154,
+      "max_flips": 27
+    },
+    {
+      "search": "HEURISTIC",
+      "replay": true,
+      "tf32": true,
+      "nhwc": false,
+      "state": "pass",
+      "ms": 9.2355,
+      "noise_l2": 0.000455,
+      "denoised_l2": 0.001611,
+      "changed_voxels": 159,
+      "max_flips": 27
+    },
+    {
+      "search": "HEURISTIC",
+      "replay": true,
+      "tf32": true,
+      "nhwc": true,
+      "state": "pass",
+      "ms": 8.1971,
+      "noise_l2": 0.000455,
+      "denoised_l2": 0.001611,
+      "changed_voxels": 159,
+      "max_flips": 27
+    }
+  ]
+}

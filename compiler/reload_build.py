@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 
 from profiles import Profile, digest, verify_file
-from engines import compare, measure
+from engines import explicit_stream, compare, measure
 
 
 def validated(folder, adapter):
@@ -76,7 +76,7 @@ def evaluate(folder, root):
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     torch.manual_seed(7331)
-    with torch.no_grad():
+    with explicit_stream(torch), torch.no_grad():
         native, samples = adapter.load(root, profile)
         native.eval().cuda()
         refs = [native(*args).float() for args in samples]

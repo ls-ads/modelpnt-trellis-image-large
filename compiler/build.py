@@ -7,7 +7,7 @@ from pathlib import Path
 import platform
 import subprocess
 
-from engines import benchmark, compare, measure
+from engines import explicit_stream, benchmark, compare, measure
 from profiles import Profile, digest
 
 
@@ -32,7 +32,7 @@ def build(adapter, root, out, profile):
                   profile=asdict(profile), provenance=facts, state="load")
     graph = folder/"model.onnx"
     try:
-        with torch.no_grad(), torch.nn.attention.sdpa_kernel(torch.nn.attention.SDPBackend.MATH):
+        with explicit_stream(torch), torch.no_grad(), torch.nn.attention.sdpa_kernel(torch.nn.attention.SDPBackend.MATH):
             torch.manual_seed(42)
             model, samples = adapter.load(root, profile)
             model.eval().cuda()

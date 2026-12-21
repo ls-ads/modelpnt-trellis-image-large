@@ -12,6 +12,11 @@ def onnx_runner(torch, graph, output, facts, tuned=False):
 
     stream = torch.cuda.current_stream()
     device = torch.cuda.current_device()
+    # ORT treats a null stream handle specially. Capture only on an
+    # explicit caller stream, with one permanent set of device bindings.
+    if not stream.cuda_stream:
+        raise RuntimeError("ORT requires an explicit CUDA stream")
+    capture = tuned
     opts = ort.SessionOptions()
     opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
     opts.add_session_config_entry("session.disable_cpu_ep_fallback", "1")
@@ -19,7 +24,7 @@ def onnx_runner(torch, graph, output, facts, tuned=False):
     opts.add_session_config_entry("session.optimized_model_external_initializers_file_name", "optimized.bin")
     opts.add_session_config_entry("session.optimized_model_external_initializers_min_size_in_bytes", "1024")
     options = dict(device_id=device, user_compute_stream=str(stream.cuda_stream), use_tf32=str(int(tuned)),
-                   enable_cuda_graph=str(int(tuned)), prefer_nhwc=str(int(tuned)),
+                   enable_cuda_graph=str(int(capture)), prefer_nhwc=str(int(tuned)),
                    cudnn_conv_algo_search="HEURISTIC" if tuned else "EXHAUSTIVE", cudnn_conv_use_max_workspace="1")
     runner = ort.InferenceSession(str(graph), sess_options=opts, providers=[("CUDAExecutionProvider", options)])
     runner.disable_fallback()
@@ -29,7 +34,7 @@ def onnx_runner(torch, graph, output, facts, tuned=False):
     for key in ("enable_cuda_graph", "use_tf32", "prefer_nhwc", "cudnn_conv_algo_search"):
         if applied.get(key) != options[key]:
             raise ValueError("provider options changed")
-    facts.update(version=ort.__version__, optimization="ORT_ENABLE_ALL", tf32=tuned, graph=tuned, nhwc=tuned)
+    facts.update(version=ort.__version__, optimization="ORT_ENABLE_ALL", tf32=tuned, graph=capture, nhwc=tuned)
     ports = runner.get_inputs()
     if [port.name for port in ports] != [f"x{i}" for i in range(len(ports))]:
         raise ValueError("graph inputs changed")
@@ -40,18 +45,21 @@ def onnx_runner(torch, graph, output, facts, tuned=False):
     binding = runner.io_binding()
     y = torch.empty_like(output, memory_format=torch.contiguous_format)
 
+    binding.bind_output("result", "cuda", device, np.float32, tuple(y.shape), y.data_ptr())
+
     def invoke(*args):
         if torch.cuda.current_stream() != stream or len(args) != len(ports):
             raise ValueError("binding or stream changed")
         for i, (port, x) in enumerate(zip(ports, args)):
-            if len(buffers) <= i:
-                buffers.append(torch.empty_like(x))
             if not x.is_contiguous() or x.device != output.device or list(x.shape) != port.shape:
                 raise ValueError("input layout")
             dtype = {torch.float32: np.float32, torch.int32: np.int32, torch.int64: np.int64}[x.dtype]
+            if len(buffers) <= i:
+                buffers.append(torch.empty_like(x))
+                binding.bind_input(port.name, "cuda", device, dtype, tuple(x.shape), buffers[i].data_ptr())
+            if x.dtype != buffers[i].dtype:
+                raise ValueError("input dtype changed")
             buffers[i].copy_(x)
-            binding.bind_input(port.name, "cuda", device, dtype, tuple(x.shape), buffers[i].data_ptr())
-        binding.bind_output("result", "cuda", device, np.float32, tuple(y.shape), y.data_ptr())
         runner.run_with_iobinding(binding)
         return y
     return invoke
@@ -155,3 +163,21 @@ def benchmark(torch, template, graph, samples, references, profile, record):
         except Exception as exc:
             facts.update(failed_at=facts["state"], state="error", error=type(exc).__name__)
         torch.cuda.empty_cache()
+
+
+def explicit_stream(torch):
+    """Enter a non-null CUDA stream, preserving caller ordering."""
+    from contextlib import contextmanager
+
+    @contextmanager
+    def ordered():
+        caller = torch.cuda.current_stream()
+        stream = caller if caller.cuda_stream else torch.cuda.Stream()
+        stream.wait_stream(caller)
+        try:
+            with torch.cuda.stream(stream):
+                yield
+        finally:
+            caller.wait_stream(stream)
+
+    return ordered()
