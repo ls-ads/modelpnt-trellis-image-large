@@ -1,0 +1,154 @@
+{
+  "gpu": "A100-SXM4-40GB",
+  "version": "1.21.0",
+  "precision": "fp16",
+  "batch": 1,
+  "seed": 701,
+  "samples": 31,
+  "profiles": [
+    {
+      "search": "HEURISTIC",
+      "graph": false,
+      "tf32": false,
+      "nhwc": false,
+      "state": "pass",
+      "ms": 35.0986,
+      "l2": 0.0004251
+    },
+    {
+      "search": "HEURISTIC",
+      "graph": false,
+      "tf32": false,
+      "nhwc": true,
+      "state": "pass",
+      "ms": 46.1967,
+      "l2": 0.0004251
+    },
+    {
+      "search": "HEURISTIC",
+      "graph": false,
+      "tf32": true,
+      "nhwc": false,
+      "state": "pass",
+      "ms": 9.5744,
+      "l2": 0.0004339
+    },
+    {
+      "search": "HEURISTIC",
+      "graph": false,
+      "tf32": true,
+      "nhwc": true,
+      "state": "pass",
+      "ms": 8.4193,
+      "l2": 0.0004339
+    },
+    {
+      "search": "HEURISTIC",
+      "graph": true,
+      "tf32": false,
+      "nhwc": false,
+      "state": "pass",
+      "ms": 34.729,
+      "l2": 0.0004251
+    },
+    {
+      "search": "HEURISTIC",
+      "graph": true,
+      "tf32": false,
+      "nhwc": true,
+      "state": "pass",
+      "ms": 45.823,
+      "l2": 0.0004251
+    },
+    {
+      "search": "HEURISTIC",
+      "graph": true,
+      "tf32": true,
+      "nhwc": false,
+      "state": "pass",
+      "ms": 9.1986,
+      "l2": 0.0004339
+    },
+    {
+      "search": "HEURISTIC",
+      "graph": true,
+      "tf32": true,
+      "nhwc": true,
+      "state": "pass",
+      "ms": 8.1541,
+      "l2": 0.0004339
+    },
+    {
+      "search": "EXHAUSTIVE",
+      "graph": false,
+      "tf32": false,
+      "nhwc": false,
+      "state": "pass",
+      "ms": 35.113,
+      "l2": 0.0004251
+    },
+    {
+      "search": "EXHAUSTIVE",
+      "graph": false,
+      "tf32": false,
+      "nhwc": true,
+      "state": "pass",
+      "ms": 46.1896,
+      "l2": 0.0004251
+    },
+    {
+      "search": "EXHAUSTIVE",
+      "graph": false,
+      "tf32": true,
+      "nhwc": false,
+      "state": "pass",
+      "ms": 9.557,
+      "l2": 0.0004339
+    },
+    {
+      "search": "EXHAUSTIVE",
+      "graph": false,
+      "tf32": true,
+      "nhwc": true,
+      "state": "pass",
+      "ms": 8.4818,
+      "l2": 0.0004339
+    },
+    {
+      "search": "EXHAUSTIVE",
+      "graph": true,
+      "tf32": false,
+      "nhwc": false,
+      "state": "pass",
+      "ms": 34.7412,
+      "l2": 0.0004251
+    },
+    {
+      "search": "EXHAUSTIVE",
+      "graph": true,
+      "tf32": false,
+      "nhwc": true,
+      "state": "pass",
+      "ms": 45.8158,
+      "l2": 0.0004251
+    },
+    {
+      "search": "EXHAUSTIVE",
+      "graph": true,
+      "tf32": true,
+      "nhwc": false,
+      "state": "pass",
+      "ms": 9.2303,
+      "l2": 0.0004339
+    },
+    {
+      "search": "EXHAUSTIVE",
+      "graph": true,
+      "tf32": true,
+      "nhwc": true,
+      "state": "pass",
+      "ms": 8.1766,
+      "l2": 0.0004339
+    }
+  ]
+}
