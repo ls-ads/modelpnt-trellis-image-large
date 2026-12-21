@@ -1,0 +1,5 @@
+{
+  "model": "microsoft/TRELLIS-image-large",
+  "revision": "25e0d31ffbebe4b5a97464dd851910efc3002d96",
+  "redistribute_weights": false
+}
