@@ -1,0 +1,58 @@
+{
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "batch": 2,
+  "precision": "fp16",
+  "torch": "2.6.0+cu124",
+  "state": "pass",
+  "native": {
+    "cuda_median_ms": 26.022911071777344,
+    "samples": 15,
+    "items_per_second": 76.85535236559534
+  },
+  "onnx": {
+    "state": "pass",
+    "version": "1.21.0",
+    "optimization": "ORT_ENABLE_ALL",
+    "tf32": false,
+    "build_s": 0.4056933319999416,
+    "parity": [
+      {
+        "cosine_min": 0.9999999403953552,
+        "max_abs": 0.8886566162109375,
+        "relative_l2_max": 0.00041522664832882583
+      },
+      {
+        "cosine_min": 0.9999998807907104,
+        "max_abs": 1.2796783447265625,
+        "relative_l2_max": 0.0004322748864069581
+      }
+    ],
+    "cuda_median_ms": 68.14608001708984,
+    "samples": 15,
+    "items_per_second": 29.348716749348384
+  },
+  "trt": {
+    "state": "pass",
+    "version": "10.9.0.34",
+    "engine_sha256": "1a787ab5f6ba52f07f587575206409b34fa58e30c882ea265fe93c5884875528",
+    "layers": 165,
+    "level": 5,
+    "workspace_mib": 4096,
+    "build_s": 132.784657757,
+    "parity": [
+      {
+        "cosine_min": 0.9999986886978149,
+        "max_abs": 1.383514404296875,
+        "relative_l2_max": 0.0015975668793544173
+      },
+      {
+        "cosine_min": 0.9999986290931702,
+        "max_abs": 1.2782440185546875,
+        "relative_l2_max": 0.0016030226834118366
+      }
+    ],
+    "cuda_median_ms": 13.082624435424805,
+    "samples": 15,
+    "items_per_second": 152.87452528136862
+  }
+}
