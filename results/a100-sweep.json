@@ -73,6 +73,32 @@
       "trt": "pass",
       "trt_items_s": 241.309,
       "trt_l2": 0.001656
+    },
+    {
+      "precision": "fp16",
+      "batch": 32,
+      "exit": 0,
+      "state": "pass",
+      "torch_items_s": 88.458,
+      "ort": "pass",
+      "ort_items_s": 31.17,
+      "ort_l2": 0.000468,
+      "trt": "pass",
+      "trt_items_s": 242.158,
+      "trt_l2": 0.001663
+    },
+    {
+      "precision": "bf16",
+      "batch": 1,
+      "exit": 1,
+      "state": "rejected",
+      "torch_items_s": 73.052,
+      "ort": "error",
+      "ort_items_s": 0,
+      "ort_l2": -1,
+      "trt": "pass",
+      "trt_items_s": 184.885,
+      "trt_l2": 0.005064
     }
   ]
 }
