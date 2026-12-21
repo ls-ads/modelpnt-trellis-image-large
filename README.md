@@ -6,6 +6,23 @@ and four Microsoft source files are pinned by revision and verified by
 SHA-256. The adapter excludes unused sparse layer registrations. The input
 is a float32 tensor of shape [B,8,16,16,16]. The output is occupancy logits.
 
+## Geometry qualification
+
+**Use single-item native PyTorch for geometry-sensitive work.** Numerical
+agreement on dense logits alone does not preserve topology. In the
+[32-example replay](results/replay.json), even native batches of two changed
+one pooled mask. ORT changed nine and TensorRT at batch one changed eight.
+The [downstream test](https://github.com/ls-ads/modelpnt-trellis2/blob/codex/colab-compiler/compiler/results/geometry.json)
+shows how one to three changed cells can alter the eventual mesh. No automatic
+replacement is enabled. The occupancy and replay checks report differences
+for inspection. A zero exit alone does not qualify equivalence.
+
+Run `python replay.py /tmp/checkpoint /tmp/latents.safetensors /tmp/replay`
+for the five batch sizes and five execution modes. To export the native,
+ONNX and TensorRT 32-cubed masks on the same input examples, run
+`python grid_inputs.py BUILD /tmp/checkpoint /tmp/latents.safetensors /tmp/pooled.safetensors`.
+Keep the trusted local BUILD directory and the private latents on one host.
+
 ## A100-SXM4-40GB results
 
 Use an explicit, non-null CUDA stream for ONNX Runtime. Earlier builds on

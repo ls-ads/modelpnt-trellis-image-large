@@ -1,0 +1,260 @@
+{
+  "gpu": "A100-SXM4-40GB",
+  "torch": "2.6.0+cu124",
+  "precision": "fp16",
+  "level": 3,
+  "samples": 31,
+  "description": "32 denoised examples, threshold at zero followed by max pooling to 32 cubed. changed counts examples disagreeing with native batch 1, stable means bitwise repeatable within the same build.",
+  "results": [
+    {
+      "batch": 1,
+      "runtime": "native",
+      "stable": true,
+      "ms": 13.4912,
+      "rate": 74.12,
+      "l2": 0,
+      "changed": 0,
+      "max_flips": 0
+    },
+    {
+      "batch": 1,
+      "runtime": "native_graph",
+      "stable": true,
+      "ms": 13.183,
+      "rate": 75.86,
+      "l2": 0,
+      "changed": 0,
+      "max_flips": 0
+    },
+    {
+      "batch": 1,
+      "runtime": "ort",
+      "stable": true,
+      "ms": 8.1766,
+      "rate": 122.3,
+      "l2": 0.0016112,
+      "changed": 9,
+      "max_flips": 3
+    },
+    {
+      "batch": 1,
+      "runtime": "trt",
+      "stable": true,
+      "ms": 6.0877,
+      "rate": 164.27,
+      "l2": 0.0017899,
+      "changed": 8,
+      "max_flips": 2
+    },
+    {
+      "batch": 1,
+      "runtime": "trt_graph",
+      "stable": true,
+      "ms": 5.9546,
+      "rate": 167.94,
+      "l2": 0.0017899,
+      "changed": 8,
+      "max_flips": 2
+    },
+    {
+      "batch": 2,
+      "runtime": "native",
+      "stable": true,
+      "ms": 26.069,
+      "rate": 76.72,
+      "l2": 0.0001518,
+      "changed": 1,
+      "max_flips": 1
+    },
+    {
+      "batch": 2,
+      "runtime": "native_graph",
+      "stable": true,
+      "ms": 25.812,
+      "rate": 77.48,
+      "l2": 0.0001518,
+      "changed": 1,
+      "max_flips": 1
+    },
+    {
+      "batch": 2,
+      "runtime": "ort",
+      "stable": true,
+      "ms": 16.1024,
+      "rate": 124.21,
+      "l2": 0.0016182,
+      "changed": 9,
+      "max_flips": 3
+    },
+    {
+      "batch": 2,
+      "runtime": "trt",
+      "stable": true,
+      "ms": 11.0705,
+      "rate": 180.66,
+      "l2": 0.0018741,
+      "changed": 9,
+      "max_flips": 3
+    },
+    {
+      "batch": 2,
+      "runtime": "trt_graph",
+      "stable": true,
+      "ms": 10.8134,
+      "rate": 184.96,
+      "l2": 0.0018741,
+      "changed": 9,
+      "max_flips": 3
+    },
+    {
+      "batch": 4,
+      "runtime": "native",
+      "stable": true,
+      "ms": 50.9338,
+      "rate": 78.53,
+      "l2": 0.0001564,
+      "changed": 1,
+      "max_flips": 1
+    },
+    {
+      "batch": 4,
+      "runtime": "native_graph",
+      "stable": true,
+      "ms": 50.7259,
+      "rate": 78.86,
+      "l2": 0.0001564,
+      "changed": 1,
+      "max_flips": 1
+    },
+    {
+      "batch": 4,
+      "runtime": "ort",
+      "stable": true,
+      "ms": 31.3938,
+      "rate": 127.41,
+      "l2": 0.0016116,
+      "changed": 9,
+      "max_flips": 3
+    },
+    {
+      "batch": 4,
+      "runtime": "trt",
+      "stable": true,
+      "ms": 21.4241,
+      "rate": 186.71,
+      "l2": 0.0020621,
+      "changed": 13,
+      "max_flips": 4
+    },
+    {
+      "batch": 4,
+      "runtime": "trt_graph",
+      "stable": true,
+      "ms": 21.2449,
+      "rate": 188.28,
+      "l2": 0.0020621,
+      "changed": 13,
+      "max_flips": 4
+    },
+    {
+      "batch": 8,
+      "runtime": "native",
+      "stable": true,
+      "ms": 92.5747,
+      "rate": 86.42,
+      "l2": 0.0001564,
+      "changed": 1,
+      "max_flips": 1
+    },
+    {
+      "batch": 8,
+      "runtime": "native_graph",
+      "stable": true,
+      "ms": 91.6214,
+      "rate": 87.32,
+      "l2": 0.0001564,
+      "changed": 1,
+      "max_flips": 1
+    },
+    {
+      "batch": 8,
+      "runtime": "ort",
+      "stable": true,
+      "ms": 62.9268,
+      "rate": 127.13,
+      "l2": 0.0016116,
+      "changed": 9,
+      "max_flips": 3
+    },
+    {
+      "batch": 8,
+      "runtime": "trt",
+      "stable": true,
+      "ms": 42.4253,
+      "rate": 188.57,
+      "l2": 0.0020621,
+      "changed": 13,
+      "max_flips": 4
+    },
+    {
+      "batch": 8,
+      "runtime": "trt_graph",
+      "stable": true,
+      "ms": 42.1396,
+      "rate": 189.84,
+      "l2": 0.0020621,
+      "changed": 13,
+      "max_flips": 4
+    },
+    {
+      "batch": 16,
+      "runtime": "native",
+      "stable": true,
+      "ms": 181.9177,
+      "rate": 87.95,
+      "l2": 0.0001564,
+      "changed": 1,
+      "max_flips": 1
+    },
+    {
+      "batch": 16,
+      "runtime": "native_graph",
+      "stable": true,
+      "ms": 181.5286,
+      "rate": 88.14,
+      "l2": 0.0001564,
+      "changed": 1,
+      "max_flips": 1
+    },
+    {
+      "batch": 16,
+      "runtime": "ort",
+      "stable": true,
+      "ms": 125.3468,
+      "rate": 127.65,
+      "l2": 0.0016116,
+      "changed": 9,
+      "max_flips": 3
+    },
+    {
+      "batch": 16,
+      "runtime": "trt",
+      "stable": true,
+      "ms": 83.157,
+      "rate": 192.41,
+      "l2": 0.0020621,
+      "changed": 13,
+      "max_flips": 4
+    },
+    {
+      "batch": 16,
+      "runtime": "trt_graph",
+      "stable": true,
+      "ms": 82.9471,
+      "rate": 192.89,
+      "l2": 0.0020621,
+      "changed": 13,
+      "max_flips": 4
+    }
+  ]
+}
