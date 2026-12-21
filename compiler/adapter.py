@@ -72,9 +72,11 @@ def convert(model, profile):
     # and round at convolution boundaries, exposing FP32 Conv to both parsers.
     def mixed_conv(self, x):
         bias = None if self.bias is None else self.bias.float()
-        return self._conv_forward(x.float(), self.weight.float(), bias).bfloat16()
+        x = x.bfloat16().float()
+        return self._conv_forward(x, self.weight.float(), bias).bfloat16().float()
 
-    model.dtype = dtype
+    # ORT CUDA 1.21 also lacks BF16 QuickGelu for fused SiLU.
+    model.dtype = torch.float32 if dtype == torch.bfloat16 else dtype
     for part in (model.middle_block, model.blocks):
         for layer in part.modules():
             if isinstance(layer, torch.nn.Conv3d):

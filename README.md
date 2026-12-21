@@ -10,9 +10,10 @@ is a float32 tensor of shape [B,8,16,16,16]. The output is occupancy logits.
 
 In the original [FP16 sweep](results/a100-sweep.json) with TF32 off,
 TensorRT level 5 reached 233.6 items/s at batch four and 242.2 at batch
-32. The initial BF16 Conv graph was rejected. The experimental mixed
-BF16 conversion exposes FP32 convolutions with BF16 boundaries and
-still failed CUDA-only ORT validation. Use FP16 for this decoder.
+32. The initial BF16 Conv graph was rejected. The [revised mixed BF16 experiment](results/mixed-bf16.json) uses rounded
+convolution boundaries and FP32 convolutions and activations. It passed the
+two numerical probes, but took 17.42 ms in ORT and 48.79 ms in TensorRT
+versus 13.47 ms in PyTorch. Use FP16 for throughput comparisons.
 
 The [ORT sweep](results/a100-ort.json) tested 16 options on seed 701.
 The new default uses TF32, NHWC, heuristic search and CUDA graph replay.

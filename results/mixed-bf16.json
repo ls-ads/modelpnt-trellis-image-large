@@ -1,0 +1,59 @@
+{
+  "gpu": "A100-SXM4-40GB",
+  "batch": 1,
+  "precision": "bf16 boundaries with FP32 activation and Conv",
+  "state": "pass",
+  "native": {
+    "cuda_median_ms": 13.47379207611084,
+    "samples": 15,
+    "items_per_second": 74.21815583550598
+  },
+  "onnx": {
+    "state": "pass",
+    "version": "1.21.0",
+    "optimization": "ORT_ENABLE_ALL",
+    "tf32": true,
+    "graph": true,
+    "nhwc": true,
+    "build_s": 0.9516490540008817,
+    "parity": [
+      {
+        "cosine_min": 0.9999997615814209,
+        "max_abs": 0.7051467895507812,
+        "relative_l2_max": 0.0006821010611020029
+      },
+      {
+        "cosine_min": 0.9999998211860657,
+        "max_abs": 0.682464599609375,
+        "relative_l2_max": 0.0006800693809054792
+      }
+    ],
+    "cuda_median_ms": 17.41721534729004,
+    "samples": 15,
+    "items_per_second": 57.41445920375503
+  },
+  "trt": {
+    "state": "pass",
+    "version": "10.9.0.34",
+    "engine_sha256": "380d19d5eee06bce7af3aabaa5b8b68df9e3501c5eb3b9339597859065c25924",
+    "layers": 138,
+    "level": 3,
+    "workspace_mib": 4096,
+    "build_s": 29.572582978000355,
+    "parity": [
+      {
+        "cosine_min": 0.9999938607215881,
+        "max_abs": 6.1948089599609375,
+        "relative_l2_max": 0.004762717988342047
+      },
+      {
+        "cosine_min": 0.9999939203262329,
+        "max_abs": 7.082000732421875,
+        "relative_l2_max": 0.004758061375468969
+      }
+    ],
+    "cuda_median_ms": 48.79359817504883,
+    "samples": 15,
+    "items_per_second": 20.4944918473211
+  }
+}
