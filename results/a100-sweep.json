@@ -1,0 +1,78 @@
+{
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "torch": "2.6.0+cu124",
+  "ort": "1.21.0",
+  "trt": "10.9.0.34",
+  "level": 5,
+  "samples": 15,
+  "warmups": 3,
+  "seed": 42,
+  "fixture": "two artificial 8x16x16x16 latents per batch entry",
+  "profiles": [
+    {
+      "precision": "fp16",
+      "batch": 1,
+      "exit": 0,
+      "state": "pass",
+      "torch_items_s": 63.665,
+      "ort": "pass",
+      "ort_items_s": 28.395,
+      "ort_l2": 0.000431,
+      "trt": "pass",
+      "trt_items_s": 134.254,
+      "trt_l2": 0.001577
+    },
+    {
+      "precision": "fp16",
+      "batch": 2,
+      "exit": 0,
+      "state": "pass",
+      "torch_items_s": 76.858,
+      "ort": "pass",
+      "ort_items_s": 29.273,
+      "ort_l2": 0.000432,
+      "trt": "pass",
+      "trt_items_s": 152.196,
+      "trt_l2": 0.001603
+    },
+    {
+      "precision": "fp16",
+      "batch": 4,
+      "exit": 0,
+      "state": "pass",
+      "torch_items_s": 78.657,
+      "ort": "pass",
+      "ort_items_s": 29.707,
+      "ort_l2": 0.000432,
+      "trt": "pass",
+      "trt_items_s": 233.599,
+      "trt_l2": 0.001654
+    },
+    {
+      "precision": "fp16",
+      "batch": 8,
+      "exit": 0,
+      "state": "pass",
+      "torch_items_s": 86.783,
+      "ort": "pass",
+      "ort_items_s": 30.776,
+      "ort_l2": 0.000441,
+      "trt": "pass",
+      "trt_items_s": 238.266,
+      "trt_l2": 0.001654
+    },
+    {
+      "precision": "fp16",
+      "batch": 16,
+      "exit": 0,
+      "state": "pass",
+      "torch_items_s": 88.101,
+      "ort": "pass",
+      "ort_items_s": 31.011,
+      "ort_l2": 0.000449,
+      "trt": "pass",
+      "trt_items_s": 241.309,
+      "trt_l2": 0.001656
+    }
+  ]
+}
