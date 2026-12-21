@@ -1,0 +1,20 @@
+{
+  "inputs": "same denoised 32 examples as occupancy.json, downsampled to 32^3 via max pooling",
+  "vals": [
+    {
+      "backend": "native",
+      "changed": 0,
+      "max_flips": 0
+    },
+    {
+      "backend": "trt",
+      "changed": 8,
+      "max_flips": 2
+    },
+    {
+      "backend": "onnx",
+      "changed": 9,
+      "max_flips": 3
+    }
+  ]
+}
