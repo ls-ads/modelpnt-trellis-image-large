@@ -94,3 +94,12 @@ maximum relative L2 0.02. The report contains compiler versions, input profile,
 source and artifact hashes, build time, and median CUDA time after three
 warmups. These checks do not certify mesh quality or throughput of the pipeline.
 A failed report must never be deployed.
+
+## Photo-conditioned probes
+
+Run `python photo_masks.py /tmp/checkpoint /tmp/scratch` after generating
+`photo-latents.safetensors` with the TRELLIS.2 photographs.py guided phase.
+This applies the single-item native decoder to every latent, retaining
+the original upstream backend label. The printed change count is the
+symmetric difference of the two sets of occupied cells. The resulting
+`photo-masks.safetensors` feeds the paired mesh comparison.
