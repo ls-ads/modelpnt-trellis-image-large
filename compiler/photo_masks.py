@@ -10,16 +10,17 @@ import adapter
 
 
 @torch.no_grad()
-def main(weights, root):
+def main(weights, root, native_only=False):
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     model, _ = adapter.load(weights, Profile())
     model.eval().cuda()
     xs = load_file(str(root/"photo-latents.safetensors"))
     grids = {}
-    if set(xs) != {"native","trt","onnx"}:
+    tags = ("native",) if native_only else ("native", "onnx", "trt")
+    if set(xs) != set(tags):
         raise ValueError("missing backend")
-    for tag in ("native", "onnx", "trt"):
+    for tag in tags:
         if xs[tag].shape != (2,8,16,16,16):
             raise ValueError("expected two structure latents")
         logits = torch.cat([model(x.cuda()).float() for x in xs[tag].split(1)])
@@ -33,4 +34,6 @@ def main(weights, root):
 
 
 if __name__ == "__main__":
-    main(*map(Path, sys.argv[1:]))
+    if sys.argv[3:] not in ([], ["native"]):
+        raise ValueError("expected optional native mode")
+    main(Path(sys.argv[1]), Path(sys.argv[2]), bool(sys.argv[3:]))

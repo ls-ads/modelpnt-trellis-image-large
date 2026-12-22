@@ -103,3 +103,8 @@ This applies the single-item native decoder to every latent, retaining
 the original upstream backend label. The printed change count is the
 symmetric difference of the two sets of occupied cells. The resulting
 `photo-masks.safetensors` feeds the paired mesh comparison.
+
+For the separate denoising benchmark, append `native` to the command.
+This explicitly requires a file containing only the native latents and
+writes the native grid used by all downstream transformer variants. Keep
+these files in a separate scratch directory from the three-way test.
