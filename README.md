@@ -108,3 +108,19 @@ For the separate denoising benchmark, append `native` to the command.
 This explicitly requires a file containing only the native latents and
 writes the native grid used by all downstream transformer variants. Keep
 these files in a separate scratch directory from the three-way test.
+
+## Compare structure schedules
+
+After the native photo baseline and the TRELLIS.2 structureflow action,
+run the modelpnt structuregrids action or its equivalent in the compiler
+directory with the same trusted scratch data.
+
+```sh
+python structure_compare.py /tmp/decoder-weights /content/modelpnt-compile/reference
+```
+
+Use the pinned decoder snapshot as the first argument. The native decoder
+processes one image at a time for all nine schedules. The serial PyTorch
+grid must match the recorded reference exactly. Each row reports the two
+site counts, symmetric differences and intersection over union in dog,
+pottery order. Keep structure-grids.safetensors for structuremeshes.
