@@ -2,10 +2,17 @@ import unittest
 
 import torch
 
-from structure_compare import compare
+from structure_compare import compare, route_names
 
 
 class OccupancyTest(unittest.TestCase):
+    def test_suite_names(self):
+        self.assertEqual(len(route_names("structure")), 9)
+        self.assertEqual(len(route_names("tail")), 12)
+        self.assertEqual(route_names("structure") & route_names("tail"), {"native_serial"})
+        with self.assertRaises(ValueError):
+            route_names("../tail")
+
     def test_equal_counts_can_hide_changes(self):
         ref = torch.tensor([[True, True, False], [False, False, True]])
         test = torch.tensor([[False, True, True], [False, False, True]])

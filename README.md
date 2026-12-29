@@ -124,3 +124,15 @@ processes one image at a time for all nine schedules. The serial PyTorch
 grid must match the recorded reference exactly. Each row reports the two
 site counts, symmetric differences and intersection over union in dog,
 pottery order. Keep structure-grids.safetensors for structuremeshes.
+
+For the final-step comparison, use modelpnt tailgrids or append `tail`
+to the structure_compare.py command. This reads tail-routes.safetensors
+and writes tail-grids.safetensors. The expected inputs are serial and
+CUDA graph PyTorch, plus ONNX Runtime and TensorRT on the last 1, 2, 4,
+8 or 12 steps. Both native grids must match the original serial reference.
+
+On the A100-SXM4 40 GB, both native references reproduced 1120 dog
+and 3180 pottery sites. All 12 schedules preserved dog occupancy. The
+last 1, 2, 4, 8 and 12 compiled steps changed 2, 3, 15, 107 and 51
+pottery sites with ONNX Runtime and 1, 6, 47, 186 and 309 with TensorRT.
+A shorter compiled interval does not guarantee smaller differences.

@@ -20,14 +20,23 @@ def compare(reference, grid):
                 iou=((left & right).sum(1)/(left | right).sum(1)).tolist())
 
 
+def route_names(suite):
+    if suite == "structure":
+        return {engine+"_"+mode for engine in ("native", "onnx", "trt")
+                for mode in ("serial", "guidance", "photos")}
+    if suite == "tail":
+        return {"native_serial", "native_graph"} | {
+            f"{backend}_last{n}" for backend in ("onnx", "trt") for n in (1, 2, 4, 8, 12)}
+    raise ValueError("unknown structure experiment")
+
+
 @torch.no_grad()
-def run(weights, root):
+def run(weights, root, suite="structure"):
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     reference = load_file(str(root/"photo-masks.safetensors"))["native"]
-    xs = load_file(str(root/"structure-routes.safetensors"))
-    expected = {engine+"_"+mode for engine in ("native","onnx","trt")
-                for mode in ("serial","guidance","photos")}
+    expected = route_names(suite)
+    xs = load_file(str(root/f"{suite}-routes.safetensors"))
     if set(xs) != expected or reference.shape != (2,32,32,32):
         raise ValueError("incomplete grid comparison")
     model, _ = adapter.load(weights, Profile())
@@ -40,12 +49,12 @@ def run(weights, root):
         if not torch.isfinite(logits).all():
             raise ValueError("invalid logits")
         grid = (torch.nn.functional.max_pool3d(logits,2,2)[:,0] > 0).cpu().contiguous()
-        if name == "native_serial" and not torch.equal(grid, reference):
+        if name in ("native_serial", "native_graph") and not torch.equal(grid, reference):
             raise ValueError("native reference changed")
         grids[name] = grid
         print(json.dumps(dict(route=name, **compare(reference, grid))), flush=True)
-    save_file(grids, str(root/"structure-grids.safetensors"))
+    save_file(grids, str(root/f"{suite}-grids.safetensors"))
 
 
 if __name__ == "__main__":
-    run(*map(Path, sys.argv[1:]))
+    run(*map(Path, sys.argv[1:3]), *sys.argv[3:])
